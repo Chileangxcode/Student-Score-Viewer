@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="km">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Dashboard | UME</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Poppins:wght@400;600;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --bg-color: #f4f6f9;
+        --card-bg: #ffffff;
+        --text-color: #333333;
+        --muted-color: #6c757d;
+        --border-color: #e3e6f0;
+      }
+
+      [data-theme="dark"] {
+        --bg-color: #121418;
+        --card-bg: #1e2229;
+        --text-color: #f8f9fa;
+        --muted-color: #adb5bd;
+        --border-color: #2d333b;
+      }
+
+      body {
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        font-family: "Poppins", "Battambang", sans-serif;
+        min-height: 100vh;
+        transition: 0.3s;
+      }
+
+      /* Dark Mode Overrides */
+      [data-theme="dark"] .text-dark {
+        color: #f8f9fa !important;
+      }
+      [data-theme="dark"] .text-muted {
+        color: #adb5bd !important;
+      }
+      [data-theme="dark"] .custom-card {
+        border: 1px solid #2d333b;
+      }
+      [data-theme="dark"] .badge.bg-white.text-dark {
+        background-color: #e2e8f0 !important;
+        color: #212529 !important;
+      }
+      [data-theme="dark"] .list-group-item {
+        background-color: var(--card-bg);
+        border-color: var(--border-color);
+        color: var(--text-color);
+      }
+
+      /* Login */
+      .login-container {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+      }
+      .login-card {
+        width: 100%;
+        max-width: 450px;
+        border-radius: 15px;
+        padding: 40px;
+        background: white;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      }
+
+      /* Dashboard Styling */
+      .dashboard-container {
+        display: none;
+        padding-bottom: 50px;
+      }
+      .navbar-custom {
+        background: var(--card-bg);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        padding: 15px 0;
+        margin-bottom: 30px;
+        transition: 0.3s;
+      }
+
+      /* --- CUSTOM CARD (Reduced Padding here) --- */
+      .custom-card {
+        background: var(--card-bg);
+        border-radius: 12px;
+        border: none;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        padding: 15px; /* Reduced from 20px */
+        height: 100%;
+        transition: 0.3s;
+      }
+
+      /* Hero Cards */
+      .hero-card {
+        border-radius: 20px;
+        padding: 25px 15px; /* Reduced padding */
+        color: white;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        transition: transform 0.3s;
+        position: relative;
+        overflow: hidden;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+      }
+      .hero-card:hover {
+        transform: translateY(-5px);
+      }
+      .big-score-text {
+        font-size: 3.5rem;
+        font-weight: 800;
+        line-height: 1;
+        margin: 5px 0;
+        text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.3);
+      }
+      .score-label {
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        opacity: 0.9;
+        font-weight: 600;
+        font-size: 0.85rem;
+      }
+
+      /* Colors */
+      .bg-pass {
+        background: linear-gradient(135deg, #1cc88a 0%, #13855c 100%);
+      }
+      .bg-fail {
+        background: linear-gradient(135deg, #e74a3b 0%, #c0392b 100%);
+      }
+      .bg-neutral {
+        background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+      }
+      .bg-midterm-hero {
+        background: linear-gradient(135deg, #f6c23e 0%, #dda20a 100%);
+        color: white;
+      }
+      .bg-rank-hero {
+        background: linear-gradient(135deg, #6610f2 0%, #520dc2 100%);
+        color: white;
+      }
+
+      /* List Items (Reduced Padding) */
+      .score-item {
+        padding: 10px 5px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+      }
+      [data-theme="dark"] .score-item {
+        border-bottom: 1px solid #2d333b;
+      }
+
+      /* 15% Highlight */
+      .score-item-highlight {
+        background-color: #e8f5e9;
+        border-left: 6px solid #1cc88a;
+        padding: 12px 10px;
+        margin: 10px 0;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+      }
+      .score-item-highlight .fw-bold {
+        font-size: 1rem;
+        color: #1cc88a;
+        text-transform: uppercase;
+      }
+      .score-item-highlight .badge {
+        font-size: 1.1rem !important;
+        padding: 8px 15px !important;
+      }
+      [data-theme="dark"] .score-item-highlight {
+        background-color: #1e3a2f;
+        box-shadow: none;
+      }
+
+      /* Chart Colors */
+      .text-midterm {
+        color: #f6c23e;
+      }
+      .text-green {
+        color: #1cc88a;
+      }
+
+      /* Theme Toggle */
+      .theme-toggle {
+        cursor: pointer;
+        padding: 8px;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .theme-toggle:hover {
+        background: rgba(0, 0, 0, 0.1);
+      }
+      [data-theme="dark"] .theme-toggle:hover {
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      .refresh-btn {
+        cursor: pointer;
+        font-size: 0.9rem;
+        color: var(--muted-color);
+        transition: 0.2s;
+      }
+      .refresh-btn:hover {
+        color: var(--text-color);
+      }
+
+      /* Rank Badge */
+      .rank-circle {
+        width: 70px;
+        height: 70px; /* Reduced size */
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.2);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        margin: 0 auto;
+        border: 2px solid rgba(255, 255, 255, 0.4);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="loginSection" class="login-container">
+      <div class="login-card">
+        <div class="text-center mb-4">
+          <i class="fas fa-graduation-cap fa-3x text-primary mb-3"></i>
+          <h3 class="text-dark">Student Portal</h3>
+          <p class="text-muted">Enter Student ID to view results</p>
+        </div>
+        <form id="searchForm">
+          <div class="mb-4">
+            <input
+              type="text"
+              class="form-control form-control-lg text-center"
+              id="studentId"
+              placeholder="ID (e.g. 001)"
+              required
+            />
+          </div>
+          <div class="d-grid">
+            <button type="submit" class="btn btn-primary btn-lg">
+              View Dashboard
+            </button>
+          </div>
+        </form>
+        <div id="loading" class="text-center mt-3" style="display: none">
+          <div class="spinner-border text-primary" role="status"></div>
+          <p class="small text-muted mt-2">Syncing Data...</p>
+        </div>
+        <div
+          id="errorAlert"
+          class="alert alert-danger mt-3 small"
+          style="display: none"
+        ></div>
+      </div>
+    </div>
+
+    <div id="dashboardSection" class="dashboard-container">
+      <div id="captureArea">
+        <div class="navbar-custom">
+          <div
+            class="container d-flex justify-content-between align-items-center"
+          >
+            <div class="d-flex align-items-center">
+              <i class="fas fa-chart-line text-primary me-2 fa-lg"></i>
+              <span class="fw-bold h5 mb-0">UME ANALYTICS</span>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+              <div class="theme-toggle" onclick="toggleTheme()">
+                <i class="fas fa-moon"></i>
+              </div>
+              <button
+                onclick="location.reload()"
+                class="btn btn-outline-danger btn-sm"
+              >
+                <i class="fas fa-power-off"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="container">
+          <div class="row mb-4">
+            <div class="col-12">
+              <div
+                class="custom-card d-flex justify-content-between align-items-center flex-wrap"
+              >
+                <div>
+                  <h3 id="profileName" class="fw-bold mb-0">Student Name</h3>
+                  <p class="text-muted mb-0">
+                    ID: <span id="profileID">...</span>
+                  </p>
+                </div>
+                <div class="d-flex align-items-center gap-2 mt-2 mt-md-0">
+                  <button
+                    onclick="forceRefresh()"
+                    class="btn btn-sm btn-success text-white"
+                  >
+                    <i class="fas fa-sync-alt me-1"></i> Update
+                  </button>
+                  <button
+                    onclick="downloadImage()"
+                    class="btn btn-sm btn-primary"
+                  >
+                    <i class="fas fa-download me-1"></i> Save Image
+                  </button>
+                  <button
+                    onclick="window.print()"
+                    class="btn btn-sm btn-light border"
+                  >
+                    <i class="fas fa-print me-1"></i> Print
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row mb-4 g-3">
+            <div class="col-md-4">
+              <div class="hero-card bg-rank-hero">
+                <span class="score-label"
+                  ><i class="fas fa-trophy me-2"></i> Class Rank</span
+                >
+                <div class="mt-2">
+                  <div class="rank-circle">
+                    <span class="fs-2 fw-bold" id="rankVal">--</span>
+                  </div>
+                </div>
+                <div class="mt-2 text-white-50 small">
+                  Out of <span id="totalStudentsVal">--</span> Students
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="hero-card bg-midterm-hero">
+                <span class="score-label"
+                  ><i class="fas fa-file-alt me-2"></i> Midterm</span
+                >
+                <div class="big-score-text" id="heroMidtermScore">--</div>
+                <div
+                  class="fs-6 badge bg-white text-dark px-3 py-1 rounded-pill mt-1"
+                >
+                  Exam Score
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div id="heroCard" class="hero-card bg-neutral">
+                <span class="score-label"
+                  ><i class="fas fa-star me-2"></i> Total Points</span
+                >
+                <div class="big-score-text" id="heroTotalScore">--</div>
+                <div
+                  id="heroStatus"
+                  class="fs-6 badge bg-white text-dark px-3 py-1 rounded-pill mt-1"
+                >
+                  Checking...
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row mb-4">
+            <div class="col-12">
+              <div class="custom-card">
+                <div class="row text-center">
+                  <div class="col-md-4 border-end">
+                    <small class="text-muted">Assignments Count</small>
+                    <h4 class="fw-bold mb-0" id="itemsCountVal">0</h4>
+                  </div>
+                  <div class="col-md-4 border-end">
+                    <small class="text-muted">Class Average</small>
+                    <h4 class="fw-bold mb-0" id="classAverageVal">--</h4>
+                  </div>
+                  <div class="col-md-4">
+                    <small class="text-muted">Vs Average</small>
+                    <h4 class="fw-bold mb-0" id="vsAverageVal">--</h4>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-lg-8 mb-4">
+              <div class="custom-card mb-4">
+                <h5 class="fw-bold mb-3">Performance Overview</h5>
+                <canvas id="gradeChart" style="max-height: 280px"></canvas>
+                <div class="text-center mt-2 small fw-bold text-muted">
+                  <span class="me-3"
+                    ><i class="fas fa-square text-primary"></i> Normal</span
+                  >
+                  <span class="me-3"
+                    ><i class="fas fa-square text-midterm"></i> Midterm</span
+                  >
+                  <span
+                    ><i class="fas fa-square text-green"></i> 15% Score</span
+                  >
+                </div>
+              </div>
+
+              <div class="custom-card">
+                <h5 class="fw-bold mb-2">Classwork & Assignments</h5>
+                <div id="scoreList"></div>
+              </div>
+            </div>
+
+            <div class="col-lg-4">
+              <div class="custom-card">
+                <h5 class="fw-bold border-bottom pb-2 mb-2">
+                  Personal Details
+                </h5>
+                <div id="personalDetails"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <script>
+      const SHEET_URL =
+        "https://docs.google.com/spreadsheets/d/e/2PACX-1vR8lkVSt5UHWQRPAu-FSy3smonb7m9wG-fzrRZeluJsV-0YLB-rpCd-8NzNhqAEeozO9bntK78ppG_3/pub?output=csv";
+      const PROXY_URL =
+        "https://corsproxy.io/?" + encodeURIComponent(SHEET_URL);
+
+      // KEYS
+      const PROFILE_KEYS = [
+        "id",
+        "ឈ្មោះខ្មែរ",
+        "khmer name",
+        "name (kh)",
+        "ឈ្មោះអង់គ្លេស",
+        "english name",
+        "name (en)",
+        "name",
+        "ឈ្មោះ",
+        "ភេទ",
+        "sex",
+        "gender",
+        "បន្ទប់",
+        "room",
+        "class",
+        "ជំនាញ",
+        "major",
+        "skill",
+        "no",
+        "ល.រ",
+        "dob",
+        "date of birth",
+        "phone",
+        "email",
+      ];
+
+      const TOTAL_KEYS = [
+        "total",
+        "total score",
+        "total points",
+        "sum",
+        "ពិន្ទុសរុប",
+        "grand total",
+      ];
+      const MIDTERM_KEYS = ["midterm", "mid-term", "mid term", "exam", "quiz"];
+      const CACHE_KEY = "ume_student_data_v3";
+      const CACHE_TIME = 5 * 60 * 1000;
+
+      let myChart = null;
+
+      document.getElementById("searchForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const id = document.getElementById("studentId").value.trim();
+        if (id) initiateDataLoad(id);
+      });
+
+      function initiateDataLoad(id, forceUpdate = false) {
+        document.getElementById("loading").style.display = "block";
+        document.getElementById("errorAlert").style.display = "none";
+
+        const cached = localStorage.getItem(CACHE_KEY);
+        if (cached && !forceUpdate) {
+          const cacheData = JSON.parse(cached);
+          if (new Date().getTime() - cacheData.timestamp < CACHE_TIME) {
+            parseAndProcess(cacheData.csv, id);
+            return;
+          }
+        }
+
+        fetch(PROXY_URL)
+          .then((res) => {
+            if (!res.ok) throw new Error("Net Error");
+            return res.text();
+          })
+          .then((csv) => {
+            localStorage.setItem(
+              CACHE_KEY,
+              JSON.stringify({ timestamp: new Date().getTime(), csv: csv })
+            );
+            parseAndProcess(csv, id);
+          })
+          .catch((err) => {
+            document.getElementById("loading").style.display = "none";
+            if (cached) {
+              parseAndProcess(JSON.parse(cached).csv, id);
+              alert("Network error. Showing cached data.");
+            } else {
+              document.getElementById("errorAlert").textContent =
+                "Connection Error. Please try again.";
+              document.getElementById("errorAlert").style.display = "block";
+            }
+          });
+      }
+
+      function parseAndProcess(csvText, id) {
+        const lines = csvText.split("\n");
+        let headerIndex = -1;
+        for (let i = 0; i < lines.length; i++) {
+          if (
+            lines[i].toLowerCase().includes("id") &&
+            (lines[i].toLowerCase().includes("name") ||
+              lines[i].includes("ឈ្មោះ"))
+          ) {
+            headerIndex = i;
+            break;
+          }
+        }
+        if (headerIndex === -1) {
+          document.getElementById("loading").style.display = "none";
+          return;
+        }
+
+        const cleanData = lines.slice(headerIndex).join("\n");
+        Papa.parse(cleanData, {
+          header: true,
+          skipEmptyLines: true,
+          complete: (res) => {
+            document.getElementById("loading").style.display = "none";
+            analyzeAndRender(res.data, id);
+          },
+        });
+      }
+
+      function analyzeAndRender(allStudents, id) {
+        let studentScores = [];
+        allStudents.forEach((st) => {
+          let sTotal = 0;
+          let foundTotal = false;
+          for (const [k, v] of Object.entries(st)) {
+            if (!k) continue;
+            const kl = k.toLowerCase();
+            const is15 = kl.includes("15%") || kl.includes("១៥%");
+            if (!is15 && TOTAL_KEYS.some((tk) => kl.includes(tk))) {
+              const val = parseFloat(v);
+              if (!isNaN(val)) {
+                sTotal = val;
+                foundTotal = true;
+              }
+            }
+          }
+          if (!foundTotal) {
+            for (const [k, v] of Object.entries(st)) {
+              const kl = k.toLowerCase();
+              if (
+                PROFILE_KEYS.some((pk) => kl.includes(pk)) ||
+                kl.includes("midterm") ||
+                kl.includes("15%")
+              )
+                continue;
+              const val = parseFloat(v);
+              if (!isNaN(val)) sTotal += val;
+            }
+          }
+          const sId = Object.keys(st).find(
+            (k) => k.toLowerCase().trim() === "id"
+          );
+          if (st[sId]) {
+            studentScores.push({
+              id: st[sId].toString().trim(),
+              total: sTotal,
+            });
+          }
+        });
+
+        studentScores.sort((a, b) => b.total - a.total);
+        const rankIndex = studentScores.findIndex((s) => s.id === id);
+        const classTotal = studentScores.reduce(
+          (acc, curr) => acc + curr.total,
+          0
+        );
+        const classAvg =
+          studentScores.length > 0
+            ? (classTotal / studentScores.length).toFixed(1)
+            : 0;
+
+        const studentData = allStudents.find((row) => {
+          const k = Object.keys(row).find(
+            (key) => key.toLowerCase().trim() === "id"
+          );
+          return row[k] && row[k].toString().trim() === id;
+        });
+
+        if (studentData) {
+          document.getElementById("loginSection").style.display = "none";
+          document.getElementById("dashboardSection").style.display = "block";
+          document
+            .getElementById("dashboardSection")
+            .setAttribute("data-current-id", id);
+          renderDashboard(
+            studentData,
+            rankIndex + 1,
+            studentScores.length,
+            classAvg
+          );
+        } else {
+          document.getElementById("errorAlert").textContent = "ID Not Found";
+          document.getElementById("errorAlert").style.display = "block";
+        }
+      }
+
+      function renderDashboard(student, rank, totalStudents, classAvg) {
+        const nameKey = Object.keys(student).find(
+          (k) => k.toLowerCase().includes("name") || k.includes("ឈ្មោះ")
+        );
+        const idKey = Object.keys(student).find(
+          (k) => k.toLowerCase().trim() === "id"
+        );
+
+        document.getElementById("profileName").textContent =
+          student[nameKey] || "N/A";
+        document.getElementById("profileID").textContent =
+          student[idKey] || "N/A";
+
+        document.getElementById("rankVal").textContent = rank;
+        document.getElementById("totalStudentsVal").textContent = totalStudents;
+
+        let scoresHtml = "";
+        let profileHtml = "";
+
+        let calculatedSum = 0;
+        let explicitTotal = null;
+        let explicitMidterm = null;
+        let countScore = 0;
+        let chartLabels = [];
+        let chartData = [];
+
+        for (const [key, value] of Object.entries(student)) {
+          if (!key || value.trim() === "") continue;
+          const keyLower = key.toLowerCase();
+          const is15Percent =
+            keyLower.includes("15%") || keyLower.includes("១៥%");
+
+          if (
+            !is15Percent &&
+            TOTAL_KEYS.some((k) => keyLower === k || keyLower.includes(k))
+          ) {
+            explicitTotal = parseFloat(value);
+            continue;
+          }
+          const isMidterm = MIDTERM_KEYS.some((k) => keyLower.includes(k));
+          if (isMidterm) {
+            explicitMidterm = value;
+            const numVal = parseFloat(value);
+            if (!isNaN(numVal)) {
+              chartLabels.push(key);
+              chartData.push(numVal);
+            }
+            continue;
+          }
+
+          // Check Profile Keys
+          const isProfile = PROFILE_KEYS.some((pk) => keyLower.includes(pk));
+
+          if (isProfile) {
+            if (key !== nameKey) {
+              // TIGHTER SPACING HERE (mb-1 instead of mb-2)
+              profileHtml += `<div class="d-flex justify-content-between mb-1 border-bottom pb-1"><span class="text-muted small">${key}</span><span class="fw-bold">${value}</span></div>`;
+            }
+          } else {
+            const numVal = parseFloat(value);
+            const isNum = !isNaN(numVal);
+            if (isNum) {
+              chartLabels.push(key);
+              chartData.push(numVal);
+              if (!is15Percent) {
+                calculatedSum += numVal;
+                countScore++;
+              }
+            }
+            if (is15Percent) {
+              scoresHtml += `<div class="score-item score-item-highlight d-flex justify-content-between align-items-center"><span class="fw-bold"><i class="fas fa-check-double me-2"></i>${key}</span><span class="badge bg-success rounded-pill">${value}</span></div>`;
+            } else {
+              let badgeClass = "bg-secondary";
+              if (isNum) {
+                if (numVal > 0) badgeClass = "bg-primary";
+                else badgeClass = "bg-danger";
+              }
+              scoresHtml += `<div class="score-item d-flex justify-content-between align-items-center"><span class="fw-bold">${key}</span><span class="badge ${badgeClass} rounded-pill">${value}</span></div>`;
+            }
+          }
+        }
+
+        document.getElementById("scoreList").innerHTML = scoresHtml;
+        document.getElementById("personalDetails").innerHTML = profileHtml;
+        document.getElementById("itemsCountVal").textContent = countScore;
+
+        document.getElementById("classAverageVal").textContent = classAvg;
+        document.getElementById("heroMidtermScore").textContent =
+          explicitMidterm !== null ? explicitMidterm : "0";
+
+        const finalTotal =
+          explicitTotal !== null && !isNaN(explicitTotal)
+            ? explicitTotal
+            : calculatedSum;
+        document.getElementById("heroTotalScore").textContent = finalTotal;
+
+        const diff = (finalTotal - classAvg).toFixed(1);
+        const vsAvgEl = document.getElementById("vsAverageVal");
+        if (diff >= 0)
+          vsAvgEl.innerHTML = `<span class="text-success">+${diff}</span>`;
+        else vsAvgEl.innerHTML = `<span class="text-danger">${diff}</span>`;
+
+        const heroCard = document.getElementById("heroCard");
+        const heroStatus = document.getElementById("heroStatus");
+        if (finalTotal >= 20) {
+          heroCard.className = "hero-card bg-pass";
+          heroStatus.innerHTML =
+            '<i class="fas fa-check-circle me-1"></i> PASSED';
+          heroStatus.className =
+            "fs-5 badge bg-white text-success px-4 py-2 rounded-pill mt-2";
+        } else {
+          heroCard.className = "hero-card bg-fail";
+          heroStatus.innerHTML =
+            '<i class="fas fa-times-circle me-1"></i> FAILED';
+          heroStatus.className =
+            "fs-5 badge bg-white text-danger px-4 py-2 rounded-pill mt-2";
+        }
+
+        renderChart(chartLabels, chartData);
+      }
+
+      function renderChart(labels, data) {
+        const ctx = document.getElementById("gradeChart").getContext("2d");
+        if (myChart) myChart.destroy();
+        const bgColors = labels.map((label) => {
+          const lower = label.toLowerCase();
+          if (MIDTERM_KEYS.some((k) => lower.includes(k))) return "#f6c23e";
+          if (lower.includes("15%") || lower.includes("១៥%")) return "#1cc88a";
+          return "#4e73df";
+        });
+        myChart = new Chart(ctx, {
+          type: "bar",
+          data: {
+            labels: labels,
+            datasets: [
+              {
+                label: "Points",
+                data: data,
+                backgroundColor: bgColors,
+                borderRadius: 6,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            scales: { y: { beginAtZero: true } },
+            plugins: { legend: { display: false } },
+          },
+        });
+      }
+
+      function forceRefresh() {
+        const currentId = document
+          .getElementById("dashboardSection")
+          .getAttribute("data-current-id");
+        if (currentId) initiateDataLoad(currentId, true);
+      }
+
+      function downloadImage() {
+        const element = document.getElementById("dashboardSection");
+        const navbar = document.querySelector(".navbar-custom");
+        navbar.style.display = "none";
+        html2canvas(element).then((canvas) => {
+          const link = document.createElement("a");
+          link.download = "Student_Result.png";
+          link.href = canvas.toDataURL();
+          link.click();
+          navbar.style.display = "block";
+        });
+      }
+
+      function toggleTheme() {
+        const body = document.body;
+        const icon = document.querySelector(".theme-toggle i");
+        if (body.getAttribute("data-theme") === "dark") {
+          body.removeAttribute("data-theme");
+          icon.classList.remove("fa-sun");
+          icon.classList.add("fa-moon");
+        } else {
+          body.setAttribute("data-theme", "dark");
+          icon.classList.remove("fa-moon");
+          icon.classList.add("fa-sun");
+        }
+      }
+    </script>
+  </body>
+</html>
